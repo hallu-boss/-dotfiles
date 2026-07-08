@@ -24,7 +24,7 @@ vim.pack.add({
 })
 
 require("mason").setup()
-vim.lsp.enable({ "lua_ls" })
+vim.lsp.enable({ "lua_ls", "ts_ls" })
 
 require("oil").setup({
 	columns = {
@@ -46,20 +46,20 @@ vim.keymap.set("n", "<leader>a", function()
   vim.cmd("argadd %")
   vim.cmd("argdedup")
 end)
-vim.keymap.set("n", "<C-h>", function()
-  vim.cmd("silent! 1argument")
-end)
-vim.keymap.set("n", "<C-j>", function()
-  vim.cmd("silent! 2argument")
-end)
-vim.keymap.set("n", "<C-k>", function()
-  vim.cmd("silent! 3argument")
-end)
-vim.keymap.set("n", "<C-l>", function()
-  vim.cmd("silent! 4argument")
-end)
 
-vim.keymap.set("t", "", "<C-\\><C-n>")
+local function goto_argument(arg)
+  return function()
+    vim.cmd("silent! update")
+    vim.cmd(("silent! %dargument"):format(arg))
+  end
+end
+
+vim.keymap.set("n", "<C-h>", goto_argument(1))
+vim.keymap.set("n", "<C-j>", goto_argument(2))
+vim.keymap.set("n", "<C-k>", goto_argument(3))
+vim.keymap.set("n", "<C-l>", goto_argument(4))
+
+-- vim.keymap.set("t", "", "<C-\\><C-n>")
 
 vim.keymap.set({ "n", "x" }, "<leader>y", '"+y')
 
