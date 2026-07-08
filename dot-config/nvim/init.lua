@@ -8,6 +8,8 @@ vim.o.autocomplete = true
 vim.o.termguicolors = true
 vim.o.tabstop = 2
 vim.o.shiftwidth = 2
+vim.o.scrolloff = 8
+vim.o.cmdheight = 0
 vim.o.expandtab = true
 vim.o.signcolumn = "yes"
 vim.o.winborder = "single"
@@ -122,10 +124,23 @@ require("gitsigns").setup({
   end
 })
 
+local function git_branch()
+  local branch = vim.fn.systemlist("git branch --show-current")[1]
+
+  if branch and branch ~= "" then
+    return " " .. branch .. " "
+  end
+
+  return ""
+end
+_G.git_branch = git_branch
+
+vim.o.statusline = "%{get(b:,'gitsigns_status','')} %{%v:lua.git_branch()%}%<%f %h%w%m%r %{% v:lua.require('vim._core.util').term_exitcode() %}%=%{% luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')%}%{% &showcmdloc == 'statusline' ? '%-10.S ' : '' %}%{% exists('b:keymap_name') ? '<'..b:keymap_name..'> ' : '' %}%{% &busy > 0 ? '◐ ' : '' %}%{% luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count()) and vim.diagnostic.status() .. '' '') or '''' ') %}%{% &ruler ? ( &rulerformat == '' ? '%-14.(%l,%c%V%) %P' : &rulerformat ) : '' %}"
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-vim.keymap.set("n", "<leader>e", "<cmd>Oil<CR>")
+vim.keymap.set("n", "-", "<cmd>Oil<CR>")
 vim.keymap.set("n", "<leader>f", ":find ")
 vim.keymap.set("n", "<leader>/", ":Rg ")
 vim.keymap.set("n", "<leader>w", ":Rg <C-r><C-w><CR>")
@@ -137,17 +152,11 @@ vim.keymap.set("n", "<leader>a", function()
   vim.cmd("argdedup")
 end)
 
-local function goto_argument(arg)
-  return function()
-    vim.cmd("silent! update")
-    vim.cmd(("silent! %dargument"):format(arg))
-  end
-end
-
-vim.keymap.set("n", "<C-h>", goto_argument(1))
-vim.keymap.set("n", "<C-j>", goto_argument(2))
-vim.keymap.set("n", "<C-k>", goto_argument(3))
-vim.keymap.set("n", "<C-l>", goto_argument(4))
+vim.keymap.set("n", "<leader>e", function() vim.cmd.args() end)
+vim.keymap.set("n", "<C-h>", function() vim.cmd("1argument") end)
+vim.keymap.set("n", "<C-j>", function() vim.cmd("2argument") end)
+vim.keymap.set("n", "<C-k>", function() vim.cmd("3argument") end)
+vim.keymap.set("n", "<C-l>", function() vim.cmd("4argument") end)
 
 vim.keymap.set("t", "<C-o>", "<C-\\><C-n>")
 
